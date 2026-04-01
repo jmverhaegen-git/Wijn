@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Druivenbeheer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+<style>
+
+body {
+  font-family: Arial;
+  max-width: 600px;
+  margin: 40px auto;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+}
+
+button {
+  padding: 6px 10px;
+  margin-left: 5px;
+}
+
+select {
+  width: 100%;
+  padding: 8px;
+}
+
+li {
+  margin: 5px 0;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Druivenbeheer 🍇</h2>
+
+<input
+  type="text"
+  id="grapeInput"
+  placeholder="Merlot, Chardonnay, Syrah"
+>
+
+<br><br>
+
+<button onclick="addGrapes()">
+Toevoegen
+</button>
+
+<h3>Selecteer druif</h3>
+
+<select id="grapeDropdown"></select>
+
+<h3>Beheer</h3>
+
+<ul id="grapeList"></ul>
+
+</body>
+
+</html>
