@@ -2,93 +2,77 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quizmaster — Beheer</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root { --wine-red: #800020; --wine-light: #fdfaf8; --wine-border: #e2d1d1; --text-main: #2d1a1e; }
-  body { font-family: 'Inter', sans-serif; background: var(--wine-light); color: var(--text-main); padding: 1rem; }
-  .panel { background: white; border-radius: 12px; border: 1px solid var(--wine-border); padding: 1.5rem; margin-bottom: 1rem; }
-  h2 { color: var(--wine-red); margin-bottom: 1rem; font-weight: 800; border-bottom: 2px solid var(--wine-light); padding-bottom: 0.5rem; }
-  label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-top: 1rem; color: #888; }
-  input, select { width: 100%; padding: 0.8rem; border: 1px solid var(--wine-border); border-radius: 6px; margin-top: 0.3rem; }
-  .btn { padding: 0.8rem 1.2rem; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; color: white; background: var(--wine-red); margin-top: 1rem; }
-  .btn-alt { background: #b08d57; }
-  .row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--wine-light); }
-  @media(min-width: 768px) { .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } }
+  :root { --wine: #800020; --bg: #fdfaf8; }
+  body { font-family: sans-serif; background: var(--bg); padding: 20px; color: #2d1a1e; }
+  .panel { background: white; border: 1px solid #e2d1d1; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+  h2 { color: var(--wine); border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+  .btn { background: var(--wine); color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bg); }
 </style>
 </head>
 <body>
 
-<div class="panel" style="background: var(--wine-red); color: white;">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <strong>Console: <span id="statusTxt">Laden...</span></strong>
-    <button class="btn btn-alt" style="margin:0" onclick="toggleQuiz()">Wissel Status</button>
-  </div>
+<div class="panel" style="background: var(--wine); color: white; display: flex; justify-content: space-between; align-items: center;">
+  <strong>Status: <span id="statusTxt">...</span></strong>
+  <button class="btn" style="background:#b08d57;" onclick="toggleQuiz()">Wissel Status</button>
 </div>
 
-<div class="grid">
-  <div class="panel">
-    <h2>Nieuwe Ronde</h2>
-    <label>Druif</label>
-    <select id="roundGrape"></select>
-    <label>Jaartal</label>
-    <input type="number" id="roundYear" placeholder="2022">
-    <button class="btn" onclick="addRound()">Toevoegen</button>
-    <div id="roundList" style="margin-top:1.5rem"></div>
-  </div>
+<div class="panel">
+  <h2>Nieuwe Ronde</h2>
+  <label>Druif:</label>
+  <select id="roundGrape" style="width:100%; padding:10px; margin: 10px 0;"></select>
+  <button class="btn" onclick="addRound()">Ronde Toevoegen</button>
+  <div id="roundList" style="margin-top:20px;"></div>
+</div>
 
-  <div class="panel">
-    <h2>Tussenstand</h2>
-    <div id="scoresGrid"></div>
-    <button class="btn btn-alt" onclick="showFinal()">🏁 Eindstand tonen aan iedereen</button>
-  </div>
+<div class="panel">
+  <h2>Tussenstand</h2>
+  <div id="scoresGrid"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://mllirjvdzndtgglcjqyw.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sbGlyanZkem5kdGdnbGNqcXl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NDIzMjAsImV4cCI6MjA5MDUxODMyMH0.R4sRkoCU0jh5_LOpqWdpvEoPr_RURWIcZGDxDBs2QAk';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = supabase.createClient("https://mllirjvdzndtgglcjqyw.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sbGlyanZkem5kdGdnbGNqcXl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NDIzMjAsImV4cCI6MjA5MDUxODMyMH0.R4sRkoCU0jh5_LOpqWdpvEoPr_RURWIcZGDxDBs2QAk");
 
-let grapes=[], rounds=[], participants=[], scores=[], active=false;
+let active = false;
 
-async function load() {
+async function sync() {
   const {data:st} = await sb.from('quiz_status').select('*').eq('id',1).single();
   active = st?.active;
-  document.getElementById('statusTxt').textContent = active ? 'QUIZ START' : 'GEPAUZEERD';
-  
+  document.getElementById('statusTxt').textContent = active ? "LIVE" : "GEPAUZEERD";
+
   const {data:g} = await sb.from('grapes').select('*').order('name');
-  document.getElementById('roundGrape').innerHTML = (g||[]).map(x=>`<option value="${x.name}">${x.name}</option>`).join('');
+  document.getElementById('roundGrape').innerHTML = g.map(x=>`<option value="${x.name}">${x.name}</option>`).join('');
 
   const {data:r} = await sb.from('rounds').select('*').order('sort_order');
-  rounds = r||[];
-  document.getElementById('roundList').innerHTML = rounds.map((x,i)=>`<div class="row"><span>P${i+1}: ${x.grape}</span><button onclick="toggleRound('${x.id}',${x.open})">${x.open?'Sluit':'Open'}</button></div>`).join('');
+  document.getElementById('roundList').innerHTML = r.map((x,i)=>`<div class="row"><span>Ronde ${i+1}: ${x.grape}</span><button onclick="toggleRound('${x.id}', ${x.open})">${x.open?'Sluiten':'Openen'}</button></div>`).join('');
 
   const {data:p} = await sb.from('participants').select('*');
   const {data:sc} = await sb.from('scores').select('*');
-  participants=p||[]; scores=sc||[];
   
-  const sorted = participants.map(p=>{
-    const total = scores.filter(s=>s.participant_id===p.id).reduce((sum,s)=>sum+(s.grape_points||0)+(s.year_points||0),0);
-    return {name:p.name, total};
-  }).sort((a,b)=>b.total-a.total);
-  document.getElementById('scoresGrid').innerHTML = sorted.map(x=>`<div class="row"><b>${x.name}</b><span>${x.total} ptn</span></div>`).join('');
+  const results = p.map(player => {
+    const total = sc.filter(s => s.participant_id === player.id).reduce((sum, s) => sum + (s.grape_points || 0), 0);
+    return { name: player.name, total };
+  }).sort((a,b) => b.total - a.total);
+
+  document.getElementById('scoresGrid').innerHTML = results.map(r => `<div class="row"><b>${r.name}</b> <span>${r.total} ptn</span></div>`).join('');
 }
 
 async function addRound() {
   const grape = document.getElementById('roundGrape').value;
-  const year = document.getElementById('roundYear').value;
-  await sb.from('rounds').insert({grape, year, open:false, sort_order:rounds.length});
-  load();
+  await sb.from('rounds').insert({ grape, open: false });
+  sync();
 }
 
-async function toggleRound(id, open) { await sb.from('rounds').update({open:!open}).eq('id',id); load(); }
-async function toggleQuiz() { await sb.from('quiz_status').upsert({id:1, active:!active, show_final:false}); load(); }
-async function showFinal() { await sb.from('quiz_status').upsert({id:1, active:false, show_final:true}); }
+async function toggleRound(id, open) { await sb.from('rounds').update({open: !open}).eq('id', id); sync(); }
+async function toggleQuiz() { await sb.from('quiz_status').upsert({id: 1, active: !active}); sync(); }
 
-load();
-sb.channel('qm').on('postgres_changes',{event:'*',schema:'public',table:'scores'},()=>load()).subscribe();
+window.onload = () => {
+  sync();
+  sb.channel('any').on('postgres_changes', {event:'*', schema:'public', table:'scores'}, sync).subscribe();
+};
 </script>
 </body>
 </html>

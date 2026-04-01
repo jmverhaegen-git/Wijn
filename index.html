@@ -1,72 +1,32 @@
 <!DOCTYPE html>
 <html lang="nl">
-
 <head>
-
 <meta charset="UTF-8">
-
-<title>Druivenbeheer</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="config.js"></script>
-<script src="app.js"></script>
-
+<title>Druivenbeheer 🍇</title>
 <style>
-
-body {
-  font-family: Arial;
-  max-width: 600px;
-  margin: 40px auto;
-}
-
-input {
-  width: 100%;
-  padding: 8px;
-}
-
-button {
-  padding: 6px 10px;
-  margin-left: 5px;
-}
-
-select {
-  width: 100%;
-  padding: 8px;
-}
-
-li {
-  margin: 5px 0;
-}
-
+  body { font-family: sans-serif; max-width: 500px; margin: 40px auto; background: #fdfaf8; padding: 20px; }
+  input, select { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
+  button { padding: 10px; cursor: pointer; background: #800020; color: white; border: none; border-radius: 4px; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; justify-content: space-between; background: white; padding: 10px; margin-bottom: 5px; border: 1px solid #ddd; }
+  li button { background: #eee; color: #333; padding: 5px; margin-left: 5px; }
 </style>
-
 </head>
-
 <body>
 
 <h2>Druivenbeheer 🍇</h2>
+<input type="text" id="grapeInput" placeholder="Merlot, Chardonnay...">
+<button onclick="addGrapes()" style="width: 100%;">Toevoegen</button>
 
-<input
-  type="text"
-  id="grapeInput"
-  placeholder="Merlot, Chardonnay, Syrah"
->
-
-<br><br>
-
-<button onclick="addGrapes()">
-Toevoegen
-</button>
-
-<h3>Selecteer druif</h3>
-
+<h3>Snel selecteren</h3>
 <select id="grapeDropdown"></select>
 
-<h3>Beheer</h3>
-
+<h3>Beheer Lijst</h3>
 <ul id="grapeList"></ul>
 
-</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 
+</body>
 </html>
